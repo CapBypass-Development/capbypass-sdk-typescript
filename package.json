@@ -1,7 +1,7 @@
 {
   "name": "@capbypass/sdk",
   "version": "1.0.8",
-  "description": "Official TypeScript/JavaScript SDK for CapBypass CAPTCHA solving service",
+  "description": "Node.js captcha solver for Cloudflare Turnstile, reCAPTCHA v3, AWS WAF, GeeTest and CaptchaFox (CapBypass API)",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -25,13 +25,19 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "keywords": [
-    "captcha",
-    "recaptcha",
+    "captcha-solver",
+    "captcha-bypass",
+    "turnstile-solver",
+    "turnstile",
+    "cloudflare",
+    "recaptcha-v3",
+    "recaptcha-solver",
     "aws-waf",
-    "automation",
-    "solver",
-    "typescript",
-    "javascript"
+    "geetest",
+    "captchafox",
+    "playwright",
+    "puppeteer",
+    "typescript"
   ],
   "author": {
     "name": "CapBypass Development",
@@ -45,7 +51,7 @@
   "bugs": {
     "url": "https://github.com/CapBypass-Development/capbypass-sdk-typescript/issues"
   },
-  "homepage": "https://capbypass.dev/docs/sdks/typescript",
+  "homepage": "https://capbypass.pro/docs/sdks/typescript",
   "dependencies": {
     "axios": "^1.13.5"
   },

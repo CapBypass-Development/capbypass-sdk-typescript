@@ -1,10 +1,10 @@
-# CapBypass TypeScript/JavaScript SDK
+# CAPTCHA solver for Node.js and TypeScript - CapBypass SDK
 
 [![npm version](https://badge.fury.io/js/@capbypass%2Fsdk.svg)](https://www.npmjs.com/package/@capbypass/sdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg)](https://www.typescriptlang.org/)
 
-Official TypeScript/JavaScript SDK for the [CapBypass](https://capbypass.pro) CAPTCHA solving service. Supports reCAPTCHA v2, reCAPTCHA v3, AWS WAF challenges, and Cloudflare Turnstile.
+Node.js captcha solver for [Cloudflare Turnstile](https://capbypass.pro/turnstile-solver), [reCAPTCHA v3 and v3 Enterprise](https://capbypass.pro/recaptcha-solver), [AWS WAF](https://capbypass.pro/aws-waf-solver), [GeeTest](https://capbypass.pro/geetest-solver) and [CaptchaFox](https://capbypass.pro/captchafox-solver). Official SDK of the [CapBypass captcha solver API](https://capbypass.pro). It works with Playwright, Puppeteer and Selenium.
 
 Works in both Node.js and browser environments.
 
@@ -25,7 +25,7 @@ npm install @capbypass/sdk
 
 ## Quick Start
 
-### TypeScript
+### TypeScript and ES modules
 
 ```typescript
 import { CapBypassClient, TaskType } from '@capbypass/sdk';
@@ -33,15 +33,15 @@ import { CapBypassClient, TaskType } from '@capbypass/sdk';
 const client = new CapBypassClient({ apiKey: 'your-api-key' });
 
 const solution = await client.solve({
-  type: TaskType.RECAPTCHA_V2_PROXYLESS,
-  websiteURL: 'https://www.google.com/recaptcha/api2/demo',
-  websiteKey: '6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-',
+  type: TaskType.TURNSTILE_PROXYLESS,
+  websiteURL: 'https://example.com/login',
+  websiteKey: '0x4AAAAAAAxxxxxxxxxxxxxx',
 }, 120);
 
-console.log('Token:', solution.gRecaptchaResponse);
+console.log('Token:', solution.token);
 ```
 
-### JavaScript (CommonJS)
+### CommonJS
 
 ```javascript
 const { CapBypassClient, TaskType } = require('@capbypass/sdk');
@@ -49,28 +49,12 @@ const { CapBypassClient, TaskType } = require('@capbypass/sdk');
 const client = new CapBypassClient({ apiKey: 'your-api-key' });
 
 client.solve({
-  type: TaskType.RECAPTCHA_V2_PROXYLESS,
-  websiteURL: 'https://www.google.com/recaptcha/api2/demo',
-  websiteKey: '6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-',
+  type: TaskType.TURNSTILE_PROXYLESS,
+  websiteURL: 'https://example.com/login',
+  websiteKey: '0x4AAAAAAAxxxxxxxxxxxxxx',
 }, 120).then(solution => {
-  console.log('Token:', solution.gRecaptchaResponse);
+  console.log('Token:', solution.token);
 });
-```
-
-### JavaScript (ES Modules)
-
-```javascript
-import { CapBypassClient, TaskType } from '@capbypass/sdk';
-
-const client = new CapBypassClient({ apiKey: 'your-api-key' });
-
-const solution = await client.solve({
-  type: TaskType.RECAPTCHA_V2_PROXYLESS,
-  websiteURL: 'https://www.google.com/recaptcha/api2/demo',
-  websiteKey: '6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-',
-}, 120);
-
-console.log('Token:', solution.gRecaptchaResponse);
 ```
 
 ## API Reference
@@ -142,27 +126,6 @@ const balance = await client.getBalance();
 
 ## Task Types
 
-### reCAPTCHA v2
-
-```typescript
-const solution = await client.solve({
-  type: TaskType.RECAPTCHA_V2_PROXYLESS,
-  websiteURL: 'https://example.com',
-  websiteKey: '6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-',
-}, 120);
-```
-
-**Invisible reCAPTCHA v2:**
-
-```typescript
-const solution = await client.solve({
-  type: TaskType.RECAPTCHA_V2_PROXYLESS,
-  websiteURL: 'https://example.com',
-  websiteKey: '6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-',
-  isInvisible: true,
-}, 120);
-```
-
 ### reCAPTCHA v3
 
 ```typescript
@@ -224,9 +187,10 @@ Send only the proxy itself: no spaces or other text (a whole line copied from a 
 
 ```typescript
 const solution = await client.solve({
-  type: TaskType.RECAPTCHA_V2,
+  type: TaskType.RECAPTCHA_V3,
   websiteURL: 'https://example.com',
-  websiteKey: '6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-',
+  websiteKey: 'site-key',
+  pageAction: 'submit',
   proxy: 'http://username:password@proxy.example.com:8080',
 }, 120);
 ```
@@ -272,47 +236,34 @@ try {
 ```typescript
 TaskType.ANTI_AWS_WAF                    // AntiAwsWafTask
 TaskType.ANTI_AWS_WAF_PROXYLESS          // AntiAwsWafTaskProxyLess
-TaskType.RECAPTCHA_V2                    // ReCaptchaV2Task
-TaskType.RECAPTCHA_V2_PROXYLESS          // ReCaptchaV2TaskProxyLess
 TaskType.RECAPTCHA_V3                    // ReCaptchaV3Task
 TaskType.RECAPTCHA_V3_PROXYLESS          // ReCaptchaV3TaskProxyLess
 TaskType.RECAPTCHA_V3_ENTERPRISE         // ReCaptchaV3EnterpriseTask
 TaskType.RECAPTCHA_V3_ENTERPRISE_PROXYLESS  // ReCaptchaV3EnterpriseTaskProxyLess
 TaskType.TURNSTILE                       // TurnstileTask
 TaskType.TURNSTILE_PROXYLESS             // TurnstileTaskProxyLess
+TaskType.GEETEST                         // GeetestTask
+TaskType.GEETEST_PROXYLESS               // GeetestTaskProxyLess
+TaskType.CAPTCHA_FOX                     // CaptchaFoxTask
+TaskType.CAPTCHA_FOX_PROXYLESS           // CaptchaFoxTaskProxyLess
 ```
 
 ## Documentation
 
-### 📚 Core Documentation
-- [Quick Start Guide](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/quickstart/typescript.md)
-- [Complete API Reference](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/api-reference/typescript-sdk.md)
-- [Full SDK Documentation](https://capbypass.pro/docs/sdks/typescript)
-
-### 🔧 Advanced Guides
-- [Proxy Configuration](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/proxy-configuration.md) — HTTP, HTTPS, SOCKS5 proxy support with rotation strategies
-- [Error Handling](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/error-handling.md) — Retry strategies, circuit breakers, production alerting
-- [Performance Optimization](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/performance-optimization.md) — Concurrent solving, connection pooling, token caching
-- [Production Deployment](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/production-deployment.md) — Kubernetes, AWS Lambda, monitoring, security
-
-### 🔄 Migration
-- [Migrating from Capsolver](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/migration/from-capsolver.md) — 100% API compatible, drop-in replacement
+- [TypeScript SDK guide](https://capbypass.pro/docs/sdks/typescript)
+- [API reference](https://capbypass.pro/docs/api-reference)
+- [Errors and retries](https://capbypass.pro/docs/errors)
+- [Limits and queueing](https://capbypass.pro/docs/limits)
+- [Move from 2Captcha](https://capbypass.pro/2captcha-alternatives#migrate)
+- [Move from CapSolver](https://capbypass.pro/capsolver-alternatives#switch)
 
 ## Examples
 
-### Basic Examples
-See the [examples](examples/) directory for complete runnable examples:
-- [recaptcha-v2.ts](examples/recaptcha-v2.ts) - reCAPTCHA v2 solving
-- [recaptcha-v3.ts](examples/recaptcha-v3.ts) - reCAPTCHA v3 solving
-- [aws-waf.ts](examples/aws-waf.ts) - AWS WAF challenge solving
-- [turnstile.ts](examples/turnstile.ts) - Cloudflare Turnstile solving
-
-### Advanced Examples
-Full integration examples in the [documentation](https://github.com/CapBypass-Development/capbypass-sdks/tree/main/docs/examples):
-- E-commerce checkout automation
-- Social media automation
-- Web scraping with CAPTCHA handling
-- Microservice integration patterns
+Set `CAPBYPASS_API_KEY`, then run any file in [examples](examples/), for example `npx tsx examples/turnstile.ts`:
+- [turnstile-playwright.ts](examples/turnstile-playwright.ts) - Turnstile solver with Playwright: find the sitekey, solve, submit the form
+- [turnstile.ts](examples/turnstile.ts) - Turnstile solver, shortest version
+- [recaptcha-v3.ts](examples/recaptcha-v3.ts) - reCAPTCHA v3 solver
+- [aws-waf.ts](examples/aws-waf.ts) - AWS WAF solver
 
 ## Testing
 
